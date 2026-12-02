@@ -1,58 +1,64 @@
 let classifier;
 let video;
-let label = "Origin";
+let label = "origin";
 
 let imageModelURL = "https://teachablemachine.withgoogle.com/models/ONbt5Kbo5/";
 
 let shapeWidth = 200;
 let shapeHeight = 200;
 
+let targetWidth = 200;
+let targetHeight = 200;
+
 async function setup() {
   createCanvas(800, 600);
 
-  // Camera
   video = createCapture(VIDEO, { flipped: true });
   video.size(800, 600);
   video.hide();
 
-  // Load model
   classifier = await ml5.imageClassifier(imageModelURL);
   classifier.classifyStart(video, gotResult);
 }
 
 function draw() {
   background(0);
-
-  // Camera background
   image(video, 0, 0);
 
-  // Change shape according to gestures
+  // Original shape
   if (label === "origin") {
-    shapeWidth = 200;
-    shapeHeight = 200;
+    targetWidth = 200;
+    targetHeight = 200;
   }
 
+  // Compress
   if (label === "squeeze") {
-    shapeWidth = 100;
-    shapeHeight = 100;
+    targetWidth = 100;
+    targetHeight = 100;
   }
 
+  // Expand
   if (label === "spread") {
-    shapeWidth = 350;
-    shapeHeight = 350;
+    targetWidth = 350;
+    targetHeight = 350;
   }
 
+  // Press
   if (label === "pressPalm") {
-    shapeWidth = 80;
-    shapeHeight = 300;
+    targetWidth = 80;
+    targetHeight = 300;
   }
 
-  // Draw material
+  // Smooth transition
+  shapeWidth = lerp(shapeWidth, targetWidth, 0.05);
+  shapeHeight = lerp(shapeHeight, targetHeight, 0.05);
+
+  // Draw shape
   noStroke();
   fill(214, 197, 237);
   ellipse(width / 2, height / 2, shapeWidth, shapeHeight);
 
-  // Display gesture name
+  // Display gesture
   fill(255);
   textSize(32);
   text(label, 20, 40);
