@@ -10,6 +10,8 @@ let shapeHeight = 200;
 let targetWidth = 200;
 let targetHeight = 200;
 
+let time = 0;
+
 async function setup() {
   createCanvas(800, 600);
 
@@ -53,10 +55,37 @@ function draw() {
   shapeWidth = lerp(shapeWidth, targetWidth, 0.05);
   shapeHeight = lerp(shapeHeight, targetHeight, 0.05);
 
-  // Draw shape
+  // Draw flowing material
+  push();
+  translate(width / 2, height / 2);
+
   noStroke();
   fill(214, 197, 237);
-  ellipse(width / 2, height / 2, shapeWidth, shapeHeight);
+
+  beginShape();
+
+  for (let a = 0; a < TWO_PI; a += 0.02) {
+
+    let xoff = cos(a) + 2;
+    let yoff = sin(a) + 2;
+
+    let offset = map(
+      noise(xoff, yoff, time),
+      0, 1, -20, 20
+    );
+
+    let x = cos(a) * (shapeWidth / 2 + offset);
+    let y = sin(a) * (shapeHeight / 2 + offset);
+
+    vertex(x, y);
+  }
+
+  endShape(CLOSE);
+
+  pop();
+
+  // Flowing speed
+  time += 0.005;
 
   // Display gesture
   fill(255);
