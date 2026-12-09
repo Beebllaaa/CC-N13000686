@@ -10,7 +10,14 @@ let handPose;
 let hands = [];
 
 let squeezeSound;
+let squeezeReleaseSound;
+
+let spreadSound;
+let spreadReleaseSound;
+
 let wasSqueezing = false;
+let wasSpreading = false;
+
 let audioReady = false;
 
 async function setup() {
@@ -27,8 +34,17 @@ async function setup() {
   video.style("z-index", "10");
 
   // Sound
-  squeezeSound = createAudio("assets/squeeze.mp3");
-  squeezeSound.hide();
+squeezeSound = createAudio("assets/nienie1.1.mp3");
+squeezeReleaseSound = createAudio("assets/nienie1.2.mp3");
+
+spreadSound = createAudio("assets/nienie2.1.mp3");
+spreadReleaseSound = createAudio("assets/nienie2.2.mp3");
+
+squeezeSound.hide();
+squeezeReleaseSound.hide();
+spreadSound.hide();
+spreadReleaseSound.hide();
+  
 
   // HandPose
   handPose = await ml5.handPose();
@@ -48,6 +64,7 @@ function draw() {
 
   let targetSqueeze = 0;
   let targetSpread = 0;
+  let isSpreading = false;
 
   // Squeeze: one or two fists
   for (let hand of hands) {
@@ -76,6 +93,8 @@ function draw() {
       targetSpread = constrain(targetSpread, 0, 1);
 
       targetSqueeze = 0;
+
+      isSpreading = true;
     }
   }
 
@@ -83,16 +102,32 @@ function draw() {
   squeeze = lerp(squeeze, targetSqueeze, 0.08);
   spread = lerp(spread, targetSpread, 0.08);
 
-  // Squeeze sound
-  if (audioReady) {
+// Sound control
+if (audioReady) {
 
-    if (targetSqueeze === 1 && wasSqueezing === false) {
-      squeezeSound.stop();
-      squeezeSound.play();
-    }
-
-    wasSqueezing = targetSqueeze === 1;
+  // Squeeze start
+  if (targetSqueeze === 1 && !wasSqueezing) {
+    playSound(squeezeSound);
   }
+
+  // Squeeze release
+  if (targetSqueeze === 0 && wasSqueezing) {
+    playSound(squeezeReleaseSound);
+  }
+
+  // Spread start
+  if (isSpreading && !wasSpreading) {
+    playSound(spreadSound);
+  }
+
+  // Spread release
+  if (!isSpreading && wasSpreading) {
+    playSound(spreadReleaseSound);
+  }
+}
+
+wasSqueezing = targetSqueeze === 1;
+wasSpreading = isSpreading;
 
   // Draw ball
   for (let i = 0; i < detail; i++) {
@@ -199,8 +234,30 @@ function isPinching(hand) {
 }
 
 // Activate audio
+function playSound(sound) {
+  sound.elt.currentTime = 0;
+  sound.elt.play().catch(console.log);
+}
+
+// Activate audio
 function mousePressed() {
-  squeezeSound.play();
-  audioReady = true;
-  console.log("Audio started");
+
+  if (!audioReady) {
+
+    let sounds = [
+      squeezeSound,
+      squeezeReleaseSound,
+      spreadSound,
+      spreadReleaseSound
+    ];
+
+    for (let sound of sounds) {
+      sound.elt.play().then(() => {
+        sound.elt.pause();
+        sound.elt.currentTime = 0;
+      }).catch(console.log);
+    }
+
+    audioReady = true;
+  }
 }
