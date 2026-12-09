@@ -9,6 +9,10 @@ let video;
 let handPose;
 let hands = [];
 
+let squeezeSound;
+let wasSqueezing = false;
+let audioReady = false;
+
 async function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
   noStroke();
@@ -17,13 +21,14 @@ async function setup() {
   // Camera
   video = createCapture(VIDEO, { flipped: true });
   video.size(640, 480);
-  video.hide();
-
-  // camera window
-  video.size(200, 150);
   video.position(windowWidth - 220, 20);
+  video.style("width", "200px");
+  video.style("height", "150px");
   video.style("z-index", "10");
-  video.show();
+
+  // Sound
+  squeezeSound = createAudio("assets/squeeze.mp3");
+  squeezeSound.hide();
 
   // HandPose
   handPose = await ml5.handPose();
@@ -59,7 +64,6 @@ function draw() {
       let p1 = hands[0].keypoints[8];
       let p2 = hands[1].keypoints[8];
 
-      // Horizontal distance
       let distance = abs(p1.x - p2.x);
 
       targetSpread = map(
@@ -78,6 +82,17 @@ function draw() {
   // Smooth transition
   squeeze = lerp(squeeze, targetSqueeze, 0.08);
   spread = lerp(spread, targetSpread, 0.08);
+
+  // Squeeze sound
+  if (audioReady) {
+
+    if (targetSqueeze === 1 && wasSqueezing === false) {
+      squeezeSound.stop();
+      squeezeSound.play();
+    }
+
+    wasSqueezing = targetSqueeze === 1;
+  }
 
   // Draw ball
   for (let i = 0; i < detail; i++) {
@@ -181,4 +196,11 @@ function isPinching(hand) {
   );
 
   return pinchDistance < palmSize * 0.3;
+}
+
+// Activate audio
+function mousePressed() {
+  squeezeSound.play();
+  audioReady = true;
+  console.log("Audio started");
 }
