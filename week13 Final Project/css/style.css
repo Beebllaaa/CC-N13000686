@@ -55,3 +55,25 @@ canvas {
 .time-control label {
   white-space: nowrap;
 }
+body { background: #000; color: #fff; }
+.back-link { position: fixed; top: 24px; left: 28px; z-index: 20; color: #eee; text-decoration: none; font-size: 13px; letter-spacing: .05em; }
+.back-link:hover { color: #aaa; }
+.selection-page { overflow: auto; }
+.selection { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 32px; text-align: center; }
+.eyebrow { font-size: 11px; letter-spacing: .24em; color: #aaa; }
+.selection h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 400; margin: 10px 0; }
+.intro { color: #aaa; font-size: 14px; }
+.materials { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; margin-top: 32px; }
+.material { color: white; text-decoration: none; border: 1px solid #333; border-radius: 14px; width: 220px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: border-color .2s, transform .2s; }
+.material:hover, .material:focus-visible { border-color: #aaa; transform: translateY(-4px); }
+.preview { width: 130px; height: 130px; border-radius: 50%; margin: 10px 0 18px; }
+.stress-preview { background: radial-gradient(circle at 32% 28%, #fff, #ccc 45%, #555 100%); }
+.soap-preview { background: repeating-radial-gradient(ellipse at 40% 50%, #f5a6b9 0 3px, #f8d88a 4px 7px, #a9cdeb 8px 11px, #b7dcc1 12px 15px, #c6b5e9 16px 19px); color: transparent; }
+.material-name { font-size: 18px; } .material-detail { color: #aaa; font-size: 12px; }
+.soap-controls { position: fixed; z-index: 20; left: 28px; bottom: 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: calc(100vw - 56px); font-size: 12px; color: #bbb; }
+.soap-controls button { border: 1px solid #777; border-radius: 5px; background: #191919; color: white; padding: 8px 12px; cursor: pointer; }
+.soap-controls button:hover { background: #333; }
+#soap-status { width: 100%; color: #999; }
+
+.selection-back { width: 44px; height: 44px; box-sizing: border-box; display: grid; place-items: center; border: 2px solid currentColor; border-radius: 50%; }
+.selection-back svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
